@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>កម្មវិធីប្រឡងភាសាអង់គ្លេសវៃឆ្លាត - សាលាភាសាអង់គ្លេស ហង្ស វណ្ណថា</title>
+    <!-- ប្រើប្រាស់ Tailwind CSS សម្រាប់រចនាប័ទ្ម -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hanuman:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+        body {
+            font-family: 'Inter', 'Hanuman', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .radio-custom:checked + label {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        @keyframes pulse-light {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-custom {
+            animation: pulse-light 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-800 h-screen flex flex-col">
+
+    <!-- អេក្រង់ចាប់ផ្តើម (Start Screen) -->
+    <div id="start-screen" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white p-10 rounded-2xl shadow-xl max-w-lg w-full text-center">
+            <!-- បន្ថែមឈ្មោះសាលានៅទីនេះ -->
+            <p class="text-lg font-bold text-amber-600 mb-1 tracking-wide uppercase">សាលាភាសាអង់គ្លេស ហង្ស វណ្ណថា</p>
+            <h1 class="text-3xl font-bold text-blue-600 mb-6">កម្មវិធីប្រឡងភាសាអង់គ្លេស</h1>
+            
+            <!-- ការជ្រើសរើសកម្រិតសិក្សា (Course & Level Selection) -->
+            <div class="mb-4 text-left">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="course-select">ជ្រើសរើសវគ្គសិក្សា (Course):</label>
+                <select id="course-select" onchange="updateLevels()" class="block w-full bg-white border border-gray-300 hover:border-gray-400 px-4 py-2 rounded shadow leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 transition">
+                    <option value="">-- សូមជ្រើសរើស --</option>
+                    <option value="efc">English for Children (អង់គ្លេសកុមារ)</option>
+                    <option value="uaa">Up and Away (Level 1 - 6)</option>
+                    <option value="nhw">New Headway (Beginner - Advanced)</option>
+                </select>
+            </div>
+            
+            <div class="mb-6 text-left hidden" id="level-container">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="level-select">ជ្រើសរើសកម្រិត (Level):</label>
+                <select id="level-select" class="block w-full bg-white border border-gray-300 hover:border-gray-400 px-4 py-2 rounded shadow leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 transition">
+                    <!-- ជម្រើសកម្រិតនឹងត្រូវបានបង្កើតដោយ JavaScript -->
+                </select>
+            </div>
+
+            <div class="bg-blue-50 text-left p-5 rounded-lg mb-8 text-sm text-gray-700 border border-blue-100">
+                <ul class="list-disc pl-5 space-y-2">
+                    <li>រយៈពេលប្រឡង: <span class="font-bold">៦០ នាទី</span></li>
+                    <li>ពិន្ទុសរុប: <span class="font-bold">១០០ ពិន្ទុ</span> (រួមទាំងការកែសំណេរដោយ AI)</li>
+                    <li>លក្ខណៈពិសេស៖ <span class="font-bold text-blue-600">ប្រព័ន្ធចម្រាញ់សំណួរចៃដន្យ (សិស្សម្នាក់ៗទទួលបានវិញ្ញាសាផ្សេងៗគ្នា)</span></li>
+                    <li>ផ្នែក: វាក្យសព្ទ, វេយ្យាករណ៍, ការអាន, ការសរសេរ</li>
+                </ul>
+            </div>
+            <button id="start-btn" onclick="startTest()" disabled class="bg-gray-400 text-white font-bold py-3 px-8 rounded-full shadow-lg transition w-full cursor-not-allowed">
+                ជ្រើសរើសកម្រិតសិន
+            </button>
+        </div>
+    </div>
+
+    <!-- អេក្រង់ប្រឡង (Test Screen) -->
+    <div id="test-screen" class="hidden flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- របារខាងលើ (Header & Timer) -->
+        <header class="bg-white shadow-sm p-4 sticky top-0 z-10">
+            <div class="max-w-5xl mx-auto flex justify-between items-center">
+                <h1 class="font-bold text-lg text-gray-800">Test Screen</h1>
+                <div class="flex items-center space-x-4">
+                    <div id="timer-container" class="flex items-center space-x-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-mono text-lg font-bold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span id="timer">60:00</span>
+                    </div>
+                    <button onclick="confirmSubmit()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition">
+                        បញ្ជូនការប្រឡង
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ផ្ទៃខាងក្រោម (Main Content) -->
+        <div class="flex-1 overflow-hidden flex max-w-5xl w-full mx-auto my-6 gap-6 px-4">
+            <!-- របារបញ្ជាចំហៀង (Sidebar) -->
+            <aside class="w-64 bg-white rounded-xl shadow-sm p-4 flex flex-col h-fit">
+                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">ផ្នែកនៃការប្រឡង</h3>
+                <nav id="section-nav" class="space-y-2">
+                    <!-- ផ្នែកនានានឹងត្រូវបានបង្កើតដោយ JavaScript -->
+                </nav>
+            </aside>
+
+            <!-- ផ្ទៃសំណួរ (Question Area) -->
+            <main class="flex-1 bg-white rounded-xl shadow-sm flex flex-col h-full overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h2 id="section-title" class="text-2xl font-bold text-gray-800">ចំណងជើងផ្នែក</h2>
+                    <span id="section-info" class="text-sm text-gray-500 font-medium"></span>
+                </div>
+                <div id="question-container" class="p-6 flex-1 overflow-y-auto space-y-8">
+                    <!-- សំណួរនឹងបង្ហាញនៅទីនេះ -->
+                </div>
+                <!-- ប៊ូតុងរុករក (Navigation Buttons) -->
+                <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-between">
+                    <button id="prev-btn" onclick="changeSection(-1)" class="px-6 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 disabled:opacity-50 transition">ត្រឡប់ក្រោយ</button>
+                    <button id="next-btn" onclick="changeSection(1)" class="px-6 py-2 bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 transition">បន្ទាប់</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- អេក្រង់លទ្ធផលលម្អិត (Detailed Result Screen) -->
+    <div id="result-screen" class="hidden flex-1 overflow-y-auto p-6">
+        <div class="max-w-4xl mx-auto space-y-6 pb-12">
+            <!-- ប័ណ្ណសង្ខេបលទ្ធផលចម្បង -->
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-8 text-white text-center relative">
+                    <h1 class="text-3xl font-bold mb-2">លទ្ធផលប្រឡងរបស់អ្នក</h1>
+                    <p id="result-level-badge" class="bg-white/20 inline-block px-4 py-1 rounded-full text-sm font-medium mb-6">Course: Level</p>
+                    
+                    <div class="flex items-center justify-center gap-8 flex-wrap">
+                        <div class="relative w-36 h-36 flex items-center justify-center bg-white/10 rounded-full border-4 border-white/30">
+                            <div class="text-center">
+                                <span class="block text-4xl font-bold" id="result-auto-score">0</span>
+                                <span class="text-xs text-white/80" id="result-max-auto">នៃពិន្ទុ MCQ 75</span>
+                            </div>
+                        </div>
+                        <div class="text-left max-w-md">
+                            <h3 class="text-xl font-bold mb-2" id="performance-feedback">កំពុងរៀបចំលទ្ធផល...</h3>
+                            <p class="text-white/80 text-sm leading-relaxed" id="ai-status-description">ចម្លើយពហុជ្រើសរើស (MCQ) ត្រូវបានកែរួចរាល់។ ប្រព័ន្ធកំពុងបញ្ជូនអត្ថបទសរសេរ (Writing) របស់អ្នកទៅកាន់ AI ដើម្បីធ្វើការវាយតម្លៃ និងផ្តល់ពិន្ទុបន្ថែម...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ពិន្ទុបែងចែកតាមផ្នែក -->
+                <div class="p-6 border-b border-gray-100 bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">របាយការណ៍ពិន្ទុតាមផ្នែកនីមួយៗ</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="section-breakdown-container">
+                        <!-- បង្កើតដោយ JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ផ្ទាំងកែចម្លើយលម្អិត -->
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 pb-2 border-b border-gray-100 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-4 7a1 1 0 11-2 0 1 1 0 012 0zm3 4a1 1 0 11-2 0 1 1 0 012 0zm-2 3a1 1 0 110-2h3a1 1 0 100-2h-3"></path></svg>
+                    ការពិនិត្យចម្លើយឡើងវិញលម្អិត (Answer Key Review)
+                </h3>
+                <div id="answers-review-list" class="space-y-8">
+                    <!-- បង្កើតចម្លើយត្រូវ/ខុស ដោយ JS -->
+                </div>
+            </div>
+
+            <!-- ប៊ូតុងត្រឡប់ក្រោយ -->
+            <div class="text-center">
+                <button onclick="location.reload()" class="bg-gray-800 hover:bg-gray-900 text-white py-3 px-8 rounded-full shadow-md transition font-medium">
+                    ត្រឡប់ទៅទំព័រដើមវិញ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ប្រអប់សារ Confirm -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2" id="modal-title">បញ្ជូនការប្រឡង?</h3>
+            <p class="text-gray-500 text-sm mb-6" id="modal-desc">តើអ្នកពិតជាចង់បញ្ចប់ និងបញ្ជូនការប្រឡងនេះមែនទេ? អ្នកមិនអាចកែប្រែចម្លើយបានទៀតឡើយ។</p>
+            <div class="flex gap-4">
+                <button onclick="closeModal()" class="flex-1 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition">បោះបង់</button>
+                <button id="modal-confirm-btn" class="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">បញ្ជូន</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // កំណត់ API Key ទំនេរសម្រាប់ runtime environment
+        const apiKey = "";
+
+        // ការកំណត់កម្រិតសិក្សា (Course & Level Hierarchy)
+        const courseHierarchy = {
+            "efc": { name: "English for Children", levels: ["អាយុ ៣ ឆ្នាំ", "អាយុ ៤ ឆ្នាំ", "អាយុ ៥ ឆ្នាំ", "អាយុ ៦ ឆ្នាំ", "អាយុ ៧ ឆ្នាំ", "អាយុ ៨ ឆ្នាំ", "អាយុ ៩ ឆ្នាំ", "អាយុ ១០ ឆ្នាំ"] },
+            "uaa": { name: "Up and Away", levels: ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5", "Level 6"] },
+            "nhw": { name: "New Headway", levels: ["Beginner", "Elementary", "Pre-Intermediate", "Intermediate", "Upper-Intermediate", "Advanced"] }
+        };
+
+        // អាប់ដេតជម្រើស Level ពេលរើស Course
+        function updateLevels() {
+            const courseSelect = document.getElementById('course-select');
+            const levelContainer = document.getElementById('level-container');
+            const levelSelect = document.getElementById('level-select');
+            const startBtn = document.getElementById('start-btn');
+            
+            const selectedCourse = courseSelect.value;
+            
+            if (selectedCourse && courseHierarchy[selectedCourse]) {
+                levelContainer.classList.remove('hidden');
+                levelSelect.innerHTML = '<option value="">-- សូមជ្រើសរើសកម្រិត --</option>';
+                
+                courseHierarchy[selectedCourse].levels.forEach(level => {
+                    const option = document.createElement('option');
+                    option.value = level;
+                    option.textContent = level;
+                    levelSelect.appendChild(option);
+                });
+                
+                levelSelect.onchange = () => {
+                    if (levelSelect.value) {
+                        startBtn.disabled = false;
+                        startBtn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105 w-full";
+                        startBtn.innerText = "ចាប់ផ្តើមប្រឡង";
+                    } else {
+                        startBtn.disabled = true;
+                        startBtn.className = "bg-gray-400 text-white font-bold py-3 px-8 rounded-full shadow-lg transition w-full cursor-not-allowed";
+                        startBtn.innerText = "ជ្រើសរើសកម្រិតសិន";
+                    }
+                };
+            } else {
+                levelContainer.classList.add('hidden');
+                startBtn.disabled = true;
+                startBtn.className = "bg-gray-400 text-white font-bold py-3 px-8 rounded-full shadow-lg transition w-full cursor-not-allowed";
+                startBtn.innerText = "ជ្រើសរើសកម្រិតសិន";
+            }
+        }
+
+        // ឃ្លាំងទិន្នន័យសំណួរដ៏ធំសម្រាប់ចម្រាញ់ចៃដន្យ (Comprehensive Expanded Question Pool Database)
+        const testDatabases = {
+            // ---------------------------------------------------
+            // English for Children Tiers
+            // ---------------------------------------------------
+            "efc_tier1": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "ជ្រើសរើសតួអក្សរ ឬពាក្យឱ្យបានត្រឹមត្រូវ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ២ សំណួរ)", points: 20,
+                    questions: [
+                        { id: "v1_t1", type: "mcq", text: "តើតួអក្សរដំបូងបង្អស់នៃពាក្យ 'Apple' (ផ្លែប៉ោម) គឺជាអក្សរអ្វី?", options: ["A", "B", "C", "D"], answer: "A" },
+                        { id: "v2_t1", type: "mcq", text: "តើតួអក្សរតូចរបស់អក្សរ 'B' គឺមួយណា?", options: ["d", "p", "b", "q"], answer: "b" },
+                        { id: "v3_t1", type: "mcq", text: "តើពាក្យមួយណាមានន័យថា 'សៀវភៅ'?", options: ["Pencil", "Ruler", "Book", "Bag"], answer: "Book" },
+                        { id: "v4_t1", type: "mcq", text: "តើតួអក្សរដំបូងនៃពាក្យ 'Cat' គឺអក្សរអ្វី?", options: ["A", "C", "K", "S"], answer: "C" },
+                        { id: "v5_t1", type: "mcq", text: "តើ 'ផ្លែចេក' ជាភាសាអង់គ្លេសហៅថាអ្វី?", options: ["Orange", "Mango", "Banana", "Apple"], answer: "Banana" },
+                        { id: "v6_t1", type: "mcq", text: "តើពាក្យមួយណាមានន័យថា 'ខ្មៅដៃ'?", options: ["Ruler", "Pencil", "Eraser", "Bag"], answer: "Pencil" },
+                        { id: "v7_t1", type: "mcq", text: "តើតួអក្សរបន្ទាប់ពី D គឺអក្សរអ្វី?", options: ["F", "G", "E", "H"], answer: "E" },
+                        { id: "v8_t1", type: "mcq", text: "តើពាក្យមួយណាដែលត្រូវនឹង 'កាតាបរៀន'?", options: ["Book", "Desk", "Bag", "Chair"], answer: "Bag" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "ជ្រើសរើសចម្លើយឱ្យបានត្រឹមត្រូវទៅតាមសៀវភៅអង់គ្លេសកុមារ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ៣ សំណួរ)", points: 30,
+                    questions: [
+                        { id: "g1_t1", type: "mcq", text: "Hello! What ________ your name?", options: ["is", "am", "are", "be"], answer: "is" },
+                        { id: "g2_t1", type: "mcq", text: "I ________ Tommy. Nice to meet you.", options: ["is", "am", "are", "be"], answer: "am" },
+                        { id: "g3_t1", type: "mcq", text: "រាប់លេខ៖ One, Two, Three, ________, Five.", options: ["Six", "Four", "Seven", "Ten"], answer: "Four" },
+                        { id: "g4_t1", type: "mcq", text: "This ________ a green balloon.", options: ["is", "am", "are", "be"], answer: "is" },
+                        { id: "g5_t1", type: "mcq", text: "How are you? - I am fine, ________ you.", options: ["hello", "goodbye", "thank", "nice"], answer: "thank" },
+                        { id: "g6_t1", type: "mcq", text: "What is this? - This is ________ pen.", options: ["a", "an", "some", "any"], answer: "a" },
+                        { id: "g7_t1", type: "mcq", text: "It ________ an orange fruit.", options: ["is", "am", "are", "be"], answer: "is" },
+                        { id: "g8_t1", type: "mcq", text: "How old are you? - I ________ six years old.", options: ["is", "are", "am", "be"], answer: "am" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "អានអត្ថបទ រួចឆ្លើយសំណួរ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ២ សំណួរ)", points: 25,
+                    questions: [
+                        { id: "r1_t1", type: "mcq", text: "អាន៖ 'Tommy has a big red bag. He has two pencils.' តើកាតាបរបស់ Tommy មានពណ៌អ្វី?", options: ["Blue", "Red", "Green", "Yellow"], answer: "Red" },
+                        { id: "r2_t1", type: "mcq", text: "អាន៖ 'Tommy has a big red bag. He has two pencils.' តើ Tommy មានខ្មៅដៃប៉ុន្មានដើម?", options: ["One", "Two", "Three", "Four"], answer: "Two" },
+                        { id: "r3_t1", type: "mcq", text: "អាន៖ 'Hello! My name is Sok. I am 5 years old.' តើក្មេងប្រុសម្នាក់នោះអាយុប៉ុន្មាន?", options: ["3 years old", "4 years old", "5 years old", "6 years old"], answer: "5 years old" },
+                        { id: "r4_t1", type: "mcq", text: "អាន៖ 'I see a small yellow bird on the tree.' តើសត្វស្លាបនោះមានពណ៌អ្វី?", options: ["Red", "Yellow", "Blue", "Green"], answer: "Yellow" },
+                        { id: "r5_t1", type: "mcq", text: "អាន៖ 'My family has a small dog. Its name is Lucky. It is white.' តើសត្វចិញ្ចឹមនោះជាសត្វអ្វី?", options: ["Cat", "Rabbit", "Dog", "Bird"], answer: "Dog" },
+                        { id: "r6_t1", type: "mcq", text: "អាន៖ 'My family has a small dog. Its name is Lucky. It is white.' តើ Lucky មានពណ៌អ្វី?", options: ["Black", "White", "Brown", "Grey"], answer: "White" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "សរសេរអក្សរអង់គ្លេស។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ១ សំណួរ)", points: 25,
+                    questions: [
+                        { id: "w1_t1", type: "essay", text: "សូមសរសេរពាក្យ 'Hello' ឱ្យបាន ៣ ដង និងសរសេរឈ្មោះរបស់អ្នកជាភាសាអង់គ្លេស។" },
+                        { id: "w2_t1", type: "essay", text: "សូមសរសេរលេខជាភាសាអង់គ្លេសពី លេខ១ ដល់ លេខ៥ (One, Two...) និងសរសេរពណ៌ដែលអ្នកចូលចិត្ត។" },
+                        { id: "w3_t1", type: "essay", text: "សូមសរសេរពាក្យស្វាគមន៍ភាសាអង់គ្លេសងាយៗចំនួន ៣ ឃ្លា (ឧទាហរណ៍៖ Hello, Good morning, Goodbye) និងសរសេរអាយុរបស់អ្នក។" }
+                    ]
+                }
+            ],
+            "efc_tier2": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "ជ្រើសរើសពាក្យឱ្យបានត្រឹមត្រូវ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ២ សំណួរ)", points: 20,
+                    questions: [
+                        { id: "v1_t2", type: "mcq", text: "តើ 'បន្ទាត់' ភាសាអង់គ្លេសសរសេរដូចម្តេច?", options: ["Pen", "Ruler", "Book", "Eraser"], answer: "Ruler" },
+                        { id: "v2_t2", type: "mcq", text: "តើផ្នែករាងកាយមួយណាដែលយើងប្រើសម្រាប់មើល (See)?", options: ["Ear", "Hand", "Eye", "Nose"], answer: "Eye" },
+                        { id: "v3_t2", type: "mcq", text: "តើពាក្យមួយណាដែលត្រូវនឹង 'កៅអី'?", options: ["Table", "Chair", "Door", "Desk"], answer: "Chair" },
+                        { id: "v4_t2", type: "mcq", text: "តើផ្នែករាងកាយមួយណាដែលយើងប្រើសម្រាប់ស្តាប់ (Hear)?", options: ["Eye", "Mouth", "Nose", "Ear"], answer: "Ear" },
+                        { id: "v5_t2", type: "mcq", text: "តើ 'ជ័រលុប' ជាភាសាអង់គ្លេសហៅថាអ្វី?", options: ["Pencil", "Ruler", "Eraser", "Crayon"], answer: "Eraser" },
+                        { id: "v6_t2", type: "mcq", text: "តើផ្នែករាងកាយមួយណាដែលត្រូវនឹង 'ច្រមុះ'?", options: ["Eye", "Nose", "Mouth", "Ear"], answer: "Nose" },
+                        { id: "v7_t2", type: "mcq", text: "តើពាក្យមួយណាដែលត្រូវនឹង 'តុរៀន'?", options: ["Desk", "Chair", "Window", "Board"], answer: "Desk" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "ជ្រើសរើសចម្លើយឱ្យបានត្រឹមត្រូវ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ៣ សំណួរ)", points: 30,
+                    questions: [
+                        { id: "g1_t2", type: "mcq", text: "This is ________ eraser.", options: ["a", "an", "two", "three"], answer: "an" },
+                        { id: "g2_t2", type: "mcq", text: "I have four ________ in my pencil case.", options: ["pencil", "pencils", "pencil's", "a pencil"], answer: "pencils" },
+                        { id: "g3_t2", type: "mcq", text: "How many books ________ you have?", options: ["do", "does", "is", "are"], answer: "do" },
+                        { id: "g4_t2", type: "mcq", text: "That is ________ blue ruler.", options: ["a", "an", "some", "any"], answer: "a" },
+                        { id: "g5_t2", type: "mcq", text: "Sok has five ________.", options: ["toy", "toys", "toy's", "a toy"], answer: "toys" },
+                        { id: "g6_t2", type: "mcq", text: "These ________ my hands.", options: ["is", "am", "are", "be"], answer: "are" },
+                        { id: "g7_t2", type: "mcq", text: "She ________ not have a notebook.", options: ["do", "does", "is", "are"], answer: "does" },
+                        { id: "g8_t2", type: "mcq", text: "How many rulers do you ________?", options: ["has", "have", "having", "haves"], answer: "have" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "អានអត្ថបទ រួចឆ្លើយសំណួរ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ២ សំណួរ)", points: 25,
+                    questions: [
+                        { id: "r1_t2", type: "mcq", text: "អាន៖ 'Look at the classroom! There are six chairs and one big table.' តើមានកៅអីចំនួនប៉ុន្មាននៅក្នុងថ្នាក់រៀន?", options: ["One", "Six", "Five", "Ten"], answer: "Six" },
+                        { id: "r2_t2", type: "mcq", text: "អាន៖ 'Look at the classroom! There are six chairs and one big table.' តើមានតុធំចំនួនប៉ុន្មាននៅក្នុងថ្នាក់?", options: ["One", "Two", "Three", "Four"], answer: "One" },
+                        { id: "r3_t2", type: "mcq", text: "អាន៖ 'Sophy has a cute pink doll on her bed.' តើតុក្កតារបស់ Sophy ពណ៌អ្វី?", options: ["Red", "Pink", "Blue", "Green"], answer: "Pink" },
+                        { id: "r4_t2", type: "mcq", text: "អាន៖ 'Sophy has a cute pink doll on her bed.' តើតុក្កតារបស់នាងនៅលើអ្វី?", options: ["Chair", "Table", "Bed", "Floor"], answer: "Bed" },
+                        { id: "r5_t2", type: "mcq", text: "អាន៖ 'My teacher has a brown desk. On the desk there are three books and a pencil.' តើមានសៀវភៅប៉ុន្មានក្បាលនៅលើតុរបស់គ្រូ?", options: ["One", "Two", "Three", "Four"], answer: "Three" },
+                        { id: "r6_t2", type: "mcq", text: "អាន៖ 'My teacher has a brown desk. On the desk there are three books and a pencil.' តើតុនោះមានពណ៌អ្វី?", options: ["Blue", "Black", "White", "Brown"], answer: "Brown" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "សរសេរអក្សរអង់គ្លេស។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ១ សំណួរ)", points: 25,
+                    questions: [
+                        { id: "w1_t2", type: "essay", text: "សូមសរសេររៀបរាប់អំពីរបស់របរក្នុងកាតាបរៀនរបស់អ្នកឱ្យបាន ២ ទៅ ៣ របះ (ឧទាហរណ៍៖ I have a pen. I have two books...)។" },
+                        { id: "w2_t2", type: "essay", text: "សូមសរសេររៀបរាប់អំពីផ្នែកនៃរាងកាយរបស់អ្នក (ឧទាហរណ៍៖ I have two eyes. I have two ears...) ឱ្យបានយ៉ាងតិច ៣ ឃ្លា។" },
+                        { id: "w3_t2", type: "essay", text: "សូមសរសេររៀបរាប់អំពីរបស់របរដែលអ្នកឃើញនៅក្នុងថ្នាក់រៀនរបស់អ្នក (ឧទាហរណ៍៖ There is a blackboard. There are many desks...)។" }
+                    ]
+                }
+            ],
+            "efc_tier3": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "ជ្រើសរើសពាក្យឱ្យបានត្រឹមត្រូវ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ២ សំណួរ)", points: 20,
+                    questions: [
+                        { id: "v1_t3", type: "mcq", text: "សត្វដែលមានស្លាប អាចហើរបញ្ចេញសំឡេងយ៉ាងពិរោះ គឺជាសត្វអ្វី?", options: ["Fish", "Cat", "Bird", "Dog"], answer: "Bird" },
+                        { id: "v2_t3", type: "mcq", text: "តើផ្លែឈើមួយណាដែលមានសម្បកក្រាស់ មានទឹកផ្អែមឆ្ងាញ់ និងដុះច្រើននៅកម្ពុជា?", options: ["Apple", "Coconut", "Orange", "Strawberry"], answer: "Coconut" },
+                        { id: "v3_t3", type: "mcq", text: "តើ 'ផ្លែស្វាយ' ជាភាសាអង់គ្លេសហៅថាអ្វី?", options: ["Mango", "Apple", "Banana", "Grape"], answer: "Mango" },
+                        { id: "v4_t3", type: "mcq", text: "តើសត្វមួយណាដែលអាចហែលទឹកបាន?", options: ["Bird", "Cat", "Fish", "Monkey"], answer: "Fish" },
+                        { id: "v5_t3", type: "mcq", text: "តើ 'ផ្លែក្រូច' ជាភាសាអង់គ្លេសហៅថាអ្វី?", options: ["Pineapple", "Watermelon", "Banana", "Orange"], answer: "Orange" },
+                        { id: "v6_t3", type: "mcq", text: "តើសត្វមួយណាដែលចូលចិត្តបេះដូង និងឡើងដើមឈើលឿន?", options: ["Dog", "Monkey", "Fish", "Cow"], answer: "Monkey" },
+                        { id: "v7_t3", type: "mcq", text: "តើពាក្យមួយណាត្រូវនឹងសត្វ 'ទា'?", options: ["Chicken", "Bird", "Duck", "Pig"], answer: "Duck" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "ជ្រើសរើសចម្លើយឱ្យបានត្រឹមត្រូវ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ៣ សំណួរ)", points: 30,
+                    questions: [
+                        { id: "g1_t3", type: "mcq", text: "Where is the cat? - It is ________ the table. (វានៅក្រោមតុ)", options: ["on", "in", "under", "next"], answer: "under" },
+                        { id: "g2_t3", type: "mcq", text: "A fish can ________ in the water.", options: ["run", "fly", "swim", "jump"], answer: "swim" },
+                        { id: "g3_t3", type: "mcq", text: "Dara ________ mangoes very much.", options: ["like", "likes", "liking", "to like"], answer: "likes" },
+                        { id: "g4_t3", type: "mcq", text: "What are they doing? - They ________ playing football.", options: ["is", "am", "are", "be"], answer: "are" },
+                        { id: "g5_t3", type: "mcq", text: "The bird is ________ the tree branch.", options: ["on", "in", "under", "at"], answer: "on" },
+                        { id: "g6_t3", type: "mcq", text: "Sokha and Borith ________ going to school by bicycle.", options: ["is", "am", "are", "be"], answer: "are" },
+                        { id: "g7_t3", type: "mcq", text: "An elephant ________ very big ears.", options: ["have", "has", "having", "is"], answer: "has" },
+                        { id: "g8_t3", type: "mcq", text: "Where ________ you live? - I live in Siem Reap.", options: ["do", "does", "is", "are"], answer: "do" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "អានអត្ថបទ រួចឆ្លើយសំណួរ។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ២ សំណួរ)", points: 25,
+                    questions: [
+                        { id: "r1_t3", type: "mcq", text: "អាន៖ 'Sokha lives near a big lake. He has a duck and a green parrot. The duck swims in the lake every morning.' តើសត្វទារបស់ Sokha ធ្វើអ្វីរៀងរាល់ព្រឹក?", options: ["It flies in the sky", "It swims in the lake", "It runs in the garden", "It sleeps in the house"], answer: "It swims in the lake" },
+                        { id: "r2_t3", type: "mcq", text: "អាន៖ 'Sokha lives near a big lake. He has a duck and a green parrot. The duck swims in the lake every morning.' តើ Sokha មានសត្វសេកពណ៌អ្វី?", options: ["Red", "Blue", "Green", "Yellow"], answer: "Green" },
+                        { id: "r3_t3", type: "mcq", text: "អាន៖ 'Minea is 10 years old. She lives in Siem Reap. She goes to school by bicycle.' Where does Minea live?", options: ["Phnom Penh", "Siem Reap", "Kampot", "Battambang"], answer: "Siem Reap" },
+                        { id: "r4_t3", type: "mcq", text: "អាន៖ 'Minea is 10 years old. She lives in Siem Reap. She goes to school by bicycle.' How does Minea go to school?", options: ["By bus", "By bicycle", "By tuk-tuk", "By car"], answer: "By bicycle" },
+                        { id: "r5_t3", type: "mcq", text: "អាន៖ 'Dara's mother is a teacher. She teaches English at a primary school in Kampot. She goes to school by moto.' តើម្ដាយរបស់ Dara ធ្វើការអ្វី?", options: ["Doctor", "Teacher", "Farmer", "Driver"], answer: "Teacher" },
+                        { id: "r6_t3", type: "mcq", text: "អាន៖ 'Dara's mother is a teacher. She teaches English at a primary school in Kampot. She goes to school by moto.' តើគាត់ទៅធ្វើការដោយរបៀបណា?", options: ["By car", "By bicycle", "By moto", "By tuk-tuk"], answer: "By moto" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "សរសេរអក្សរអង់គ្លេស។ (ប្រព័ន្ធនឹងចម្រាញ់ចៃដន្យ ១ សំណួរ)", points: 25,
+                    questions: [
+                        { id: "w1_t3", type: "essay", text: "សូមសរសេររៀបរាប់អំពីសត្វចិញ្ចឹមដែលអ្នកស្រឡាញ់ ឬផ្លែឈើដែលអ្នកចូលចិត្តញ៉ាំជាងគេឱ្យបាន ៣ ទៅ ៤ របះជាភាសាអង់គ្លេស។" },
+                        { id: "w2_t3", type: "essay", text: "សូមសរសេររៀបរាប់អំពីគ្រួសាររបស់អ្នកជាភាសាអង់គ្លេស (ឧទាហរណ៍៖ ចំនួនសមាជិក ឈ្មោះរបស់ពួកគេ និងទីកន្លែងដែលរស់នៅ) ឱ្យបានយ៉ាងតិច ៤ ឃ្លា។" },
+                        { id: "w3_t3", type: "essay", text: "សូមសរសេររៀបរាប់អំពីទម្លាប់ប្រចាំថ្ងៃរបស់អ្នក (ឧទាហរណ៍៖ ម៉ោងក្រោកពីគេង ម៉ោងទៅរៀន ម្ហូបអាហារពេលព្រឹក) ឱ្យបានយ៉ាងតិច ៤ ឃ្លាជាភាសាអង់គ្លេស។" }
+                    ]
+                }
+            ],
+
+            // ---------------------------------------------------
+            // UP AND AWAY IN ENGLISH
+            // ---------------------------------------------------
+            "uaa_Level 1": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct character or object.", points: 20,
+                    questions: [
+                        { id: "v1_u1", type: "mcq", text: "Who is the cute monkey character in Up and Away?", options: ["Mickey", "Pipo", "Pip", "Sammy"], answer: "Pip" },
+                        { id: "v2_u1", type: "mcq", text: "What toy has a string and goes up and down?", options: ["Yo-yo", "Ball", "Train", "Doll"], answer: "Yo-yo" },
+                        { id: "v3_u1", type: "mcq", text: "What is the name of the girl with the red hair in Up and Away?", options: ["Jane", "Mary", "Kate", "Sally"], answer: "Sally" },
+                        { id: "v4_u1", type: "mcq", text: "What object is used to fly in the sky in this book?", options: ["Airplane", "Balloon", "Helicopter", "Rocket"], answer: "Balloon" },
+                        { id: "v5_u1", type: "mcq", text: "What color is Sally's bag?", options: ["Red", "Green", "Blue", "Black"], answer: "Red" },
+                        { id: "v6_u1", type: "mcq", text: "Who is the boy with glasses in the book?", options: ["Tommy", "Billy", "Bora", "Bobby"], answer: "Tommy" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct basic verb forms and greetings.", points: 30,
+                    questions: [
+                        { id: "g1_u1", type: "mcq", text: "Hi, I ________ Pip. What is your name?", options: ["is", "am", "are", "be"], answer: "am" },
+                        { id: "g2_u1", type: "mcq", text: "________ is my red balloon.", options: ["These", "This", "They", "Those"], answer: "This" },
+                        { id: "g3_u1", type: "mcq", text: "How are you today? - I am fine, ________.", options: ["hello", "thank you", "nice to meet you", "goodbye"], answer: "thank you" },
+                        { id: "g4_u1", type: "mcq", text: "What are ________? - They are yo-yos.", options: ["this", "that", "these", "it"], answer: "these" },
+                        { id: "g5_u1", type: "mcq", text: "She ________ my friend, Sally.", options: ["is", "am", "are", "be"], answer: "is" },
+                        { id: "g6_u1", type: "mcq", text: "________ name is Tommy. He has glasses.", options: ["His", "Her", "My", "Your"], answer: "His" },
+                        { id: "g7_u1", type: "mcq", text: "How many balloons do you have? - I ________ three balloons.", options: ["has", "have", "having", "haves"], answer: "have" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read and answer.", points: 25,
+                    questions: [
+                        { id: "r1_u1", type: "mcq", text: "Read: 'Pip and the children are in a big yellow hot-air balloon. They can see green hills.' What color is the hot-air balloon?", options: ["Red", "Yellow", "Blue", "Green"], answer: "Yellow" },
+                        { id: "r2_u1", type: "mcq", text: "Read: 'Pip and the children are in a big yellow hot-air balloon. They can see green hills.' What can they see below?", options: ["Cars", "Houses", "Green hills", "Animals"], answer: "Green hills" },
+                        { id: "r3_u1", type: "mcq", text: "Read: 'Sally has a yellow yo-yo. She plays with it in the park.' Who has the yellow yo-yo?", options: ["Pip", "Dara", "Sally", "Mary"], answer: "Sally" },
+                        { id: "r4_u1", type: "mcq", text: "Read: 'Sally has a yellow yo-yo. She plays with it in the park.' Where does she play?", options: ["School", "Home", "Park", "Classroom"], answer: "Park" },
+                        { id: "r5_u1", type: "mcq", text: "Read: 'Tommy is eating a sweet red apple. He shares some with Pip.' What fruit is Tommy eating?", options: ["Banana", "Orange", "Apple", "Mango"], answer: "Apple" },
+                        { id: "r6_u1", type: "mcq", text: "Read: 'Tommy is eating a sweet red apple. He shares some with Pip.' Who does Tommy share the fruit with?", options: ["Sally", "Pip", "Dara", "Bobby"], answer: "Pip" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write sentences.", points: 25,
+                    questions: [
+                        { id: "w1_u1", type: "essay", text: "Write a short self-introduction including your name, age, and favorite color." },
+                        { id: "w2_u1", type: "essay", text: "Write 3 sentences describing what you can see in your classroom right now." },
+                        { id: "w3_u1", type: "essay", text: "Write 3 sentences introducing your best friend. What is their name, age, and favorite toy?" }
+                    ]
+                }
+            ],
+            "uaa_Level 2": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct words for animals, colors, and actions.", points: 20,
+                    questions: [
+                        { id: "v1_u2", type: "mcq", text: "What animal can fly high in the sky?", options: ["Dog", "Fish", "Bird", "Cat"], answer: "Bird" },
+                        { id: "v2_u2", type: "mcq", text: "A monkey loves to eat ________.", options: ["apples", "bananas", "oranges", "carrots"], answer: "bananas" },
+                        { id: "v3_u2", type: "mcq", text: "Which action verb matches 'swimming in a pool'?", options: ["fly", "run", "jump", "swim"], answer: "swim" },
+                        { id: "v4_u2", type: "mcq", text: "What is the color of grass?", options: ["Blue", "Yellow", "Red", "Green"], answer: "Green" },
+                        { id: "v5_u2", type: "mcq", text: "Which animal has a very long neck?", options: ["Elephant", "Giraffe", "Tiger", "Rabbit"], answer: "Giraffe" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct grammar structures (Can/Can't, Present Continuous).", points: 30,
+                    questions: [
+                        { id: "g1_u2", type: "mcq", text: "A fish ________ swim, but it ________ fly.", options: ["can / can", "can't / can", "can / can't", "can't / can't"], answer: "can / can't" },
+                        { id: "g2_u2", type: "mcq", text: "Look at Pip! He ________ climbing a big tall tree.", options: ["is", "am", "are", "do"], answer: "is" },
+                        { id: "g3_u2", type: "mcq", text: "What ________ those? - They are monkeys.", options: ["is", "am", "are", "do"], answer: "are" },
+                        { id: "g4_u2", type: "mcq", text: "________ she ride a bicycle? - Yes, she can.", options: ["Is", "Can", "Does", "Are"], answer: "Can" },
+                        { id: "g5_u2", type: "mcq", text: "The children ________ playing football in the playground.", options: ["is", "am", "are", "be"], answer: "are" },
+                        { id: "g6_u2", type: "mcq", text: "I can see ________ elephant under the tree.", options: ["a", "an", "some", "any"], answer: "an" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read the stories and answer.", points: 25,
+                    questions: [
+                        { id: "r1_u2", type: "mcq", text: "Read: 'Dara has a pet dog. Its name is Lucky. Lucky can run very fast and jump over the box.' What is the dog's name?", options: ["Pip", "Tommy", "Lucky", "Sammy"], answer: "Lucky" },
+                        { id: "r2_u2", type: "mcq", text: "Read: 'Dara has a pet dog. Its name is Lucky. Lucky can run very fast and jump over the box.' What can Lucky do?", options: ["It can fly", "It can run fast and jump", "It can swim deep", "It can sing"], answer: "It can run fast and jump" },
+                        { id: "r3_u2", type: "mcq", text: "Read: 'Mary is sitting under a shady tree. She is eating sweet green grapes.' What is Mary eating?", options: ["Apples", "Bananas", "Grapes", "Mangoes"], answer: "Grapes" },
+                        { id: "r4_u2", type: "mcq", text: "Read: 'Mary is sitting under a shady tree. She is eating sweet green grapes.' Where is Mary sitting?", options: ["On the sofa", "Under a shady tree", "In the classroom", "On a chair"], answer: "Under a shady tree" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write short sentences.", points: 25,
+                    questions: [
+                        { id: "w1_u2", type: "essay", text: "Write 3 sentences about what you can do and what you cannot do." },
+                        { id: "w2_u2", type: "essay", text: "Describe your favorite animal. What is it, what color is it, and what can it do?" },
+                        { id: "w3_u2", type: "essay", text: "Write 3 sentences describing what your family members are doing right now." }
+                    ]
+                }
+            ],
+            "uaa_Level 3": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct words for family and prepositions.", points: 20,
+                    questions: [
+                        { id: "v1_u3", type: "mcq", text: "Your father's brother is your ________.", options: ["aunt", "uncle", "brother", "cousin"], answer: "uncle" },
+                        { id: "v2_u3", type: "mcq", text: "We put our pencils and rulers inside the ________.", options: ["desk", "backpack", "pencil case", "book"], answer: "pencil case" },
+                        { id: "v3_u3", type: "mcq", text: "The opposite of 'tall' is ________.", options: ["short", "fat", "thin", "big"], answer: "short" },
+                        { id: "v4_u3", type: "mcq", text: "Your mother's sister is your ________.", options: ["uncle", "aunt", "cousin", "sister"], answer: "aunt" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct possessives and prepositions.", points: 30,
+                    questions: [
+                        { id: "g1_u3", type: "mcq", text: "Where is my English book? - It is ________ the table.", options: ["on", "in", "under", "between"], answer: "on" },
+                        { id: "g2_u3", type: "mcq", text: "These are the students. ________ backpacks are blue.", options: ["His", "Her", "Their", "Our"], answer: "Their" },
+                        { id: "g3_u3", type: "mcq", text: "What ________ he doing? - He is reading.", options: ["is", "am", "are", "be"], answer: "is" },
+                        { id: "g4_u3", type: "mcq", text: "Is this ________ backpack? - Yes, it is mine.", options: ["you", "your", "yours", "she"], answer: "your" },
+                        { id: "g5_u3", type: "mcq", text: "The ball rolled ________ the bed.", options: ["under", "between", "on", "in"], answer: "under" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read the story and answer.", points: 25,
+                    questions: [
+                        { id: "r1_u3", type: "mcq", text: "Read: 'Linda lives with her parents and her little brother, Bobby. Today, her father is reading a newspaper. Her mother is in the kitchen.' Who is Bobby?", options: ["Linda's father", "Linda's brother", "Linda's cousin", "Linda's uncle"], answer: "Linda's brother" },
+                        { id: "r2_u3", type: "mcq", text: "Read: 'Linda lives with her parents and her little brother, Bobby. Today, her father is reading a newspaper. Her mother is in the kitchen.' Where is Linda's mother?", options: ["In the bedroom", "On the sofa", "In the kitchen", "In the garden"], answer: "In the kitchen" },
+                        { id: "r3_u3", type: "mcq", text: "Read: 'Borith is standing next to his grandfather. They are watering the plants.' Who is Borith standing next to?", options: ["His father", "His grandfather", "His mother", "His brother"], answer: "His grandfather" },
+                        { id: "r4_u3", type: "mcq", text: "Read: 'Borith is standing next to his grandfather. They are watering the plants.' What are they doing?", options: ["Cooking dinner", "Watching TV", "Watering the plants", "Reading books"], answer: "Watering the plants" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write short paragraph.", points: 25,
+                    questions: [
+                        { id: "w1_u3", type: "essay", text: "Write a paragraph (50 words) describing your family members and what they are doing right now." },
+                        { id: "w2_u3", type: "essay", text: "Write 3-4 sentences describing your bedroom. Where are your toys, books, and bed?" }
+                    ]
+                }
+            ],
+            "uaa_Level 4": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct words for weather, clothes, and subjects.", points: 20,
+                    questions: [
+                        { id: "v1_u4", type: "mcq", text: "When it rains, you should take a/an ________.", options: ["coat", "umbrella", "hat", "shoes"], answer: "umbrella" },
+                        { id: "v2_u4", type: "mcq", text: "We learn about numbers and shapes in ________ class.", options: ["English", "Science", "Math", "History"], answer: "Math" },
+                        { id: "v3_u4", type: "mcq", text: "Which season is very hot and dry in Cambodia?", options: ["Rainy season", "Dry season", "Cold season", "Autumn"], answer: "Dry season" },
+                        { id: "v4_u4", type: "mcq", text: "What do you wear on your head when it is sunny?", options: ["Shoes", "Socks", "Hat", "Gloves"], answer: "Hat" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct structures (Present Simple, Wh-Questions).", points: 30,
+                    questions: [
+                        { id: "g1_u4", type: "mcq", text: "What time ________ you usually get up?", options: ["do", "does", "is", "are"], answer: "do" },
+                        { id: "g2_u4", type: "mcq", text: "My sister ________ to school by school bus every day.", options: ["go", "goes", "going", "went"], answer: "goes" },
+                        { id: "g3_u4", type: "mcq", text: "________ is the weather today? - It is hot and sunny.", options: ["How", "What", "Who", "Where"], answer: "How" },
+                        { id: "g4_u4", type: "mcq", text: "Where ________ she study? - She studies at a primary school.", options: ["do", "does", "is", "are"], answer: "does" },
+                        { id: "g5_u4", type: "mcq", text: "I ________ have any class on Sundays.", options: ["don't", "doesn't", "am not", "isn't"], answer: "don't" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read and answer.", points: 25,
+                    questions: [
+                        { id: "r1_u4", type: "mcq", text: "Read: 'Today is Sunday. The weather is cool and windy. Sophy and her friends are flying kites.' What is the weather like today?", options: ["Hot", "Sunny", "Cool and windy", "Rainy"], answer: "Cool and windy" },
+                        { id: "r2_u4", type: "mcq", text: "Read: 'Today is Sunday. The weather is cool and windy. Sophy and her friends are flying kites.' What are they doing?", options: ["Reading", "Swimming", "Flying kites", "Running"], answer: "Flying kites" },
+                        { id: "r3_u4", type: "mcq", text: "Read: 'Bora gets up at 6:00 AM every day. He has breakfast at 6:30 and goes to school by bicycle.' What time does Bora get up?", options: ["6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM"], answer: "6:00 AM" },
+                        { id: "r4_u4", type: "mcq", text: "Read: 'Bora gets up at 6:00 AM every day. He has breakfast at 6:30 and goes to school by bicycle.' How does he go to school?", options: ["By bus", "By car", "By bicycle", "By moto"], answer: "By bicycle" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write daily routine.", points: 25,
+                    questions: [
+                        { id: "w1_u4", type: "essay", text: "Write a short paragraph (50-70 words) describing your daily routine from morning to night." },
+                        { id: "w2_u4", type: "essay", text: "Describe your favorite school subject. Why do you like it and what do you do in that class?" }
+                    ]
+                }
+            ],
+            "uaa_Level 5": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct adjectives or adverbs.", points: 20,
+                    questions: [
+                        { id: "v1_u5", type: "mcq", text: "A person who is very friendly and likes to talk is ________.", options: ["quiet", "shy", "outgoing", "angry"], answer: "outgoing" },
+                        { id: "v2_u5", type: "mcq", text: "The opposite of 'heavy' is ________.", options: ["dark", "light", "soft", "thin"], answer: "light" },
+                        { id: "v3_u5", type: "mcq", text: "A place with many trees and wild animals is a ________.", options: ["desert", "forest", "city", "beach"], answer: "forest" },
+                        { id: "v4_u5", type: "mcq", text: "Which adjective means very, very cold?", options: ["warm", "cool", "freezing", "hot"], answer: "freezing" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct structures (Comparisons, Past Simple).", points: 30,
+                    questions: [
+                        { id: "g1_u5", type: "mcq", text: "An elephant is ________ than a tiger.", options: ["big", "bigger", "biggest", "more big"], answer: "bigger" },
+                        { id: "g2_u5", type: "mcq", text: "Yesterday, my family ________ to Siem Reap to see Angkor Wat.", options: ["go", "goes", "went", "going"], answer: "went" },
+                        { id: "g3_u5", type: "mcq", text: "Did you ________ your homework? - Yes, I did.", options: ["do", "did", "done", "does"], answer: "do" },
+                        { id: "g4_u5", type: "mcq", text: "This book is the ________ interesting story I have ever read.", options: ["more", "most", "much", "very"], answer: "most" },
+                        { id: "g5_u5", type: "mcq", text: "We ________ football in the rain last Saturday.", options: ["play", "played", "playing", "plays"], answer: "played" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read about travels and answer.", points: 25,
+                    questions: [
+                        { id: "r1_u5", type: "mcq", text: "Read: 'Borith visited his grandparents on a quiet farm last weekend. He helped feed the chickens and pick fresh mangoes.' Where do Borith's grandparents live?", options: ["In Phnom Penh", "In the countryside", "At a hotel", "Near a beach"], answer: "In the countryside" },
+                        { id: "r2_u5", type: "mcq", text: "Read: 'Borith visited his grandparents on a quiet farm last weekend. He helped feed the chickens and pick fresh mangoes.' How did Borith help his grandfather?", options: ["Painting", "Feeding chickens and picking mangoes", "Cooking", "Driving"], answer: "Feeding chickens and picking mangoes" },
+                        { id: "r3_u5", type: "mcq", text: "Read: 'Last month, Mary travelled to Kep. She ate delicious crabs and swam in the warm sea water.' Where did Mary go?", options: ["Kampot", "Kep", "Siem Reap", "Sihanoukville"], answer: "Kep" },
+                        { id: "r4_u5", type: "mcq", text: "Read: 'Last month, Mary travelled to Kep. She ate delicious crabs and swam in the warm sea water.' What did Mary eat?", options: ["Fish", "Lobster", "Crabs", "Shrimps"], answer: "Crabs" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write past events.", points: 25,
+                    questions: [
+                        { id: "w1_u5", type: "essay", text: "Write a paragraph (60 words) describing your last holiday. Where did you go and what did you do?" },
+                        { id: "w2_u5", type: "essay", text: "Write about your favorite family trip. Who went with you and what was the most memorable moment?" }
+                    ]
+                }
+            ],
+            "uaa_Level 6": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct words for science, space, and life.", points: 20,
+                    questions: [
+                        { id: "v1_u6", type: "mcq", text: "The study of stars, planets, and space is called ________.", options: ["Biology", "Chemistry", "Astronomy", "Geography"], answer: "Astronomy" },
+                        { id: "v2_u6", type: "mcq", text: "A tool used to look at very small things is a ________.", options: ["telescope", "microscope", "glasses", "mirror"], answer: "microscope" },
+                        { id: "v3_u6", type: "mcq", text: "The person who travels into space in a rocket is an ________.", options: ["actor", "astronaut", "athlete", "artist"], answer: "astronaut" },
+                        { id: "v4_u6", type: "mcq", text: "What is the force that pulls objects toward the earth?", options: ["Magnetism", "Electricity", "Gravity", "Wind"], answer: "Gravity" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct future and present perfect structures.", points: 30,
+                    questions: [
+                        { id: "g1_u6", type: "mcq", text: "I think people ________ live on Mars in the future.", options: ["will", "are going to", "have", "would"], answer: "will" },
+                        { id: "g2_u6", type: "mcq", text: "________ you ever been to Angkor Wat temple?", options: ["Has", "Have", "Did", "Are"], answer: "Have" },
+                        { id: "g3_u6", type: "mcq", text: "If it rains tomorrow, we ________ stay at home.", options: ["will", "would", "shall", "are"], answer: "will" },
+                        { id: "g4_u6", type: "mcq", text: "She ________ not finished her science project yet.", options: ["has", "have", "did", "is"], answer: "has" },
+                        { id: "g5_u6", type: "mcq", text: "They ________ lived in Phnom Penh for five years.", options: ["have", "has", "are", "were"], answer: "have" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read science texts and answer.", points: 25,
+                    questions: [
+                        { id: "r1_u6", type: "mcq", text: "Read: 'The solar system has eight planets. Earth is the third planet from the Sun. It is the only planet with liquid water and life.' How many planets are in our solar system?", options: ["Seven", "Eight", "Nine", "Ten"], answer: "Eight" },
+                        { id: "r2_u6", type: "mcq", text: "Read: 'The solar system has eight planets. Earth is the third planet from the Sun. It is the only planet with liquid water and life.' Why is Earth unique?", options: ["It is biggest", "It has liquid water and life", "It is nearest to the sun", "It is cold"], answer: "It has liquid water and life" },
+                        { id: "r3_u6", type: "mcq", text: "Read: 'Gravity is an invisible force that pulls objects toward each other. On Earth, gravity keeps our feet on the ground.' What does gravity do on Earth?", options: ["Pushes us away", "Keeps feet on the ground", "Makes us fly", "Heats up the ground"], answer: "Keeps feet on the ground" },
+                        { id: "r4_u6", type: "mcq", text: "Read: 'Gravity is an invisible force that pulls objects toward each other. On Earth, gravity keeps our feet on the ground.' What kind of force is gravity?", options: ["Visible force", "Invisible force", "Electric force", "Wind force"], answer: "Invisible force" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write future predictions.", points: 25,
+                    questions: [
+                        { id: "w1_u6", type: "essay", text: "Write an essay (80 words) describing your predictions about human life in 50 years. Will we live on Mars?" },
+                        { id: "w2_u6", type: "essay", text: "Describe a modern scientific invention that you think has changed the world the most. Why is it important?" }
+                    ]
+                }
+            ],
+
+            // ---------------------------------------------------
+            // NEW HEADWAY TIERS
+            // ---------------------------------------------------
+            "nhw_Beginner": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct basic words.", points: 20,
+                    questions: [
+                        { id: "v1_nh_beg", type: "mcq", text: "My mother's sister is my ________.", options: ["uncle", "aunt", "cousin", "daughter"], answer: "aunt" },
+                        { id: "v2_nh_beg", type: "mcq", text: "He is from Tokyo. He is ________.", options: ["Japan", "Japanese", "Japanese's", "Japans"], answer: "Japanese" },
+                        { id: "v3_nh_beg", type: "mcq", text: "What is the name of the room where you sleep?", options: ["Kitchen", "Bathroom", "Bedroom", "Living room"], answer: "Bedroom" },
+                        { id: "v4_nh_beg", type: "mcq", text: "Which number comes after nineteen?", options: ["Nine", "Ninety", "Twenty", "Ten"], answer: "Twenty" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose the correct basic structures.", points: 30,
+                    questions: [
+                        { id: "g1_nh_beg", type: "mcq", text: "Hello, my name ________ John. What ________ your name?", options: ["is / is", "am / is", "are / is", "is / are"], answer: "is / is" },
+                        { id: "g2_nh_beg", type: "mcq", text: "Where ________ they live? - They live in London.", options: ["do", "does", "is", "are"], answer: "do" },
+                        { id: "g3_nh_beg", type: "mcq", text: "Look at that car. It is ________ car.", options: ["she", "her", "hers", "him"], answer: "her" },
+                        { id: "g4_nh_beg", type: "mcq", text: "They ________ not teachers. They are students.", options: ["is", "am", "are", "be"], answer: "are" },
+                        { id: "g5_nh_beg", type: "mcq", text: "How old ________ she? - She is nine.", options: ["is", "am", "are", "be"], answer: "is" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read and answer.", points: 25,
+                    questions: [
+                        { id: "r1_nh_beg", type: "mcq", text: "Read: 'This is Peter. He is 25 years old. He is a doctor at a big hospital in Boston.' Where does Peter work?", options: ["In London", "In Boston", "In Paris", "In Tokyo"], answer: "In Boston" },
+                        { id: "r2_nh_beg", type: "mcq", text: "Read: 'This is Peter. He is 25 years old. He is a doctor at a big hospital in Boston.' What is his job?", options: ["Teacher", "Student", "Doctor", "Journalist"], answer: "Doctor" },
+                        { id: "r3_nh_beg", type: "mcq", text: "Read: 'Mary has a small family. She lives with her husband and their young daughter, Lucy, in Bristol.' Where does Mary live?", options: ["London", "Boston", "Bristol", "Tokyo"], answer: "Bristol" },
+                        { id: "r4_nh_beg", type: "mcq", text: "Read: 'Mary has a small family. She lives with her husband and their young daughter, Lucy, in Bristol.' Who is Lucy?", options: ["Mary's sister", "Mary's daughter", "Mary's mother", "Mary's husband"], answer: "Mary's daughter" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write short personal introduction.", points: 25,
+                    questions: [
+                        { id: "w1_nh_beg", type: "essay", text: "Write a paragraph introducing yourself (30-50 words). Include name, age, country, and job." },
+                        { id: "w2_nh_beg", type: "essay", text: "Write 3-4 sentences describing your family. Who do you live with and what do they do?" }
+                    ]
+                }
+            ],
+            "nhw_Elementary": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct lifestyle and travel words.", points: 20,
+                    questions: [
+                        { id: "v1_nh_ele", type: "mcq", text: "To start a journey in a car, you ________ the engine.", options: ["make", "do", "start", "open"], answer: "start" },
+                        { id: "v2_nh_ele", type: "mcq", text: "She likes to ________ shopping on Saturday mornings.", options: ["go", "do", "make", "play"], answer: "go" },
+                        { id: "v3_nh_ele", type: "mcq", text: "A person who designs buildings is an ________.", options: ["artist", "architect", "engineer", "actor"], answer: "architect" },
+                        { id: "v4_nh_ele", type: "mcq", text: "What is the opposite of 'noisy'?", options: ["quiet", "loud", "fast", "heavy"], answer: "quiet" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose past and present simple structures.", points: 30,
+                    questions: [
+                        { id: "g1_nh_ele", type: "mcq", text: "Yesterday, I ________ a movie with my friends.", options: ["watch", "watched", "watching", "watches"], answer: "watched" },
+                        { id: "g2_nh_ele", type: "mcq", text: "How ________ money do you have left?", options: ["many", "much", "few", "some"], answer: "much" },
+                        { id: "g3_nh_ele", type: "mcq", text: "She ________ not like coffee; she prefers tea.", options: ["do", "does", "is", "has"], answer: "does" },
+                        { id: "g4_nh_ele", type: "mcq", text: "There ________ some oranges in the kitchen basket.", options: ["is", "am", "are", "be"], answer: "are" },
+                        { id: "g5_nh_ele", type: "mcq", text: "When ________ you buy this laptop? - Two days ago.", options: ["do", "did", "does", "are"], answer: "did" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read and answer.", points: 25,
+                    questions: [
+                        { id: "r1_nh_ele", type: "mcq", text: "Read: 'Last summer, Clara travelled to Spain. She stayed in a small hotel near the beach. Every morning, she woke up at 7:00 AM and went for a run.' Where did Clara stay?", options: ["In a city", "In a small hotel near the beach", "At a friend's house", "At a farm"], answer: "In a small hotel near the beach" },
+                        { id: "r2_nh_ele", type: "mcq", text: "Read: 'Last summer, Clara travelled to Spain. She stayed in a small hotel near the beach. Every morning, she woke up at 7:00 AM and went for a run.' What did Clara do every morning?", options: ["Read books", "Went for a run", "Swam", "Slept"], answer: "Went for a run" },
+                        { id: "r3_nh_ele", type: "mcq", text: "Read: 'John works as a chef in London. He specializes in Italian food. He has been cooking since he was eighteen.' What is John's job?", options: ["Teacher", "Chef", "Doctor", "Engineer"], answer: "Chef" },
+                        { id: "r4_nh_ele", type: "mcq", text: "Read: 'John works as a chef in London. He specializes in Italian food. He has been cooking since he was eighteen.' What food does John specialize in?", options: ["French", "Italian", "Spanish", "Khmer"], answer: "Italian" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write past holiday.", points: 25,
+                    questions: [
+                        { id: "w1_nh_ele", type: "essay", text: "Write a short paragraph (50-70 words) about your last holiday. Where did you go and what did you do?" },
+                        { id: "w2_nh_ele", type: "essay", text: "Write 4-5 sentences describing your best friend. What do they look like and what hobbies do you do together?" }
+                    ]
+                }
+            ],
+            "nhw_Pre-Intermediate": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct collocations and multi-word verbs.", points: 20,
+                    questions: [
+                        { id: "v1_nh_pre", type: "mcq", text: "Can you please ________ after my cat while I am on vacation?", options: ["look", "see", "take", "find"], answer: "look" },
+                        { id: "v2_nh_pre", type: "mcq", text: "I need to ________ an appointment with the dentist.", options: ["do", "make", "take", "give"], answer: "make" },
+                        { id: "v3_nh_pre", type: "mcq", text: "I have decided to ________ up a new sport next month.", options: ["take", "give", "make", "get"], answer: "take" },
+                        { id: "v4_nh_pre", type: "mcq", text: "She succeeded ________ passing her driving test.", options: ["at", "in", "on", "for"], answer: "in" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose comparative and continuous structures.", points: 30,
+                    questions: [
+                        { id: "g1_nh_pre", type: "mcq", text: "While I ________ down the street, it started to rain.", options: ["walk", "was walking", "walked", "am walking"], answer: "was walking" },
+                        { id: "g2_nh_pre", type: "mcq", text: "This laptop is much ________ than my old one.", options: ["fast", "faster", "fastest", "more fast"], answer: "faster" },
+                        { id: "g3_nh_pre", type: "mcq", text: "If I ________ you, I would take the job offer.", options: ["am", "was", "were", "be"], answer: "were" },
+                        { id: "g4_nh_pre", type: "mcq", text: "The letters ________ sent by the postman yesterday.", options: ["was", "were", "are", "been"], answer: "were" },
+                        { id: "g5_nh_pre", type: "mcq", text: "She ________ French since she was a child.", options: ["has been studying", "is studying", "studies", "studied"], answer: "has been studying" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read the article and answer.", points: 25,
+                    questions: [
+                        { id: "r1_nh_pre", type: "mcq", text: "Read: 'Venice is famous for its canals and historic architecture. However, it has suffered from severe flooding due to rising sea levels. Authorities are implementing a barrier system called Mose.' What is causing the flooding in Venice?", options: ["Heavy rains", "Rising sea levels", "Dam failures", "High tourism"], answer: "Rising sea levels" },
+                        { id: "r2_nh_pre", type: "mcq", text: "Read: 'Venice is famous for its canals and historic architecture. However, it has suffered from severe flooding due to rising sea levels. Authorities are implementing a barrier system called Mose.' What is the name of the barrier system?", options: ["Venice Gate", "Mose", "Aqua Shield", "Sea Guard"], answer: "Mose" },
+                        { id: "r3_nh_pre", type: "mcq", text: "Read: 'The Great Barrier Reef is the largest coral reef system on earth. It is threatened by climate change and coral bleaching caused by rising sea temperatures.' What is the largest coral reef system on earth?", options: ["Mose Reef", "The Great Barrier Reef", "Red Sea Reef", "Coral Sea Reef"], answer: "The Great Barrier Reef" },
+                        { id: "r4_nh_pre", type: "mcq", text: "Read: 'The Great Barrier Reef is the largest coral reef system on earth. It is threatened by climate change and coral bleaching caused by rising sea temperatures.' What is threatening the reef?", options: ["Fishing boats", "Climate change and bleaching", "Sharks", "Pollution in cities"], answer: "Climate change and bleaching" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write an email about a future plan.", points: 25,
+                    questions: [
+                        { id: "w1_nh_pre", type: "essay", text: "Write an email to a friend (60-80 words) discussing your plans for next weekend. Invite them to join." },
+                        { id: "w2_nh_pre", type: "essay", text: "Write an opinion paragraph discussing whether living in a big city is better than living in the countryside." }
+                    ]
+                }
+            ],
+            "nhw_Intermediate": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose the correct word forms and prefixes.", points: 20,
+                    questions: [
+                        { id: "v1_nh_int", type: "mcq", text: "He was very ________ with the customer service. He wants a refund.", options: ["satisfied", "dissatisfied", "unsatisfied", "mis-satisfied"], answer: "dissatisfied" },
+                        { id: "v2_nh_int", type: "mcq", text: "The presentation was extremely ________; everyone fell asleep.", options: ["bored", "boring", "boredom", "bore"], answer: "boring" },
+                        { id: "v3_nh_int", type: "mcq", text: "The medicine had some unexpected side ________ on the patient.", options: ["results", "effects", "consequences", "outcomes"], answer: "effects" },
+                        { id: "v4_nh_int", type: "mcq", text: "She has the ________ to speak four languages fluently.", options: ["ability", "capacity", "talent", "qualification"], answer: "ability" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose perfect tenses and passive forms.", points: 30,
+                    questions: [
+                        { id: "g1_nh_int", type: "mcq", text: "They ________ in this house for ten years now.", options: ["live", "are living", "have lived", "lived"], answer: "have lived" },
+                        { id: "g2_nh_int", type: "mcq", text: "The new highway ________ by the end of next year.", options: ["will complete", "completes", "will be completed", "is completing"], answer: "will be completed" },
+                        { id: "g3_nh_int", type: "mcq", text: "I wish I ________ more time to travel when I was younger.", options: ["have", "had", "would have", "had had"], answer: "had had" },
+                        { id: "g4_nh_int", type: "mcq", text: "If he ________ harder, he would have passed the exam.", options: ["studied", "had studied", "studies", "would study"], answer: "had studied" },
+                        { id: "g5_nh_int", type: "mcq", text: "The keys ________ found in the drawer this morning.", options: ["was", "were", "are", "have"], answer: "were" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read reports and answer.", points: 25,
+                    questions: [
+                        { id: "r1_nh_int", type: "mcq", text: "Read: 'A study reveals that remote working has boosted employee productivity by 15%. This is largely due to reduced commutes.' How much has productivity increased?", options: ["5%", "10%", "15%", "20%"], answer: "15%" },
+                        { id: "r2_nh_int", type: "mcq", text: "Read: 'A study reveals that remote working has boosted employee productivity by 15%. This is largely due to reduced commutes.' What is a primary reason for the boost?", options: ["Better computers", "Reduced commutes", "Higher pay", "Managers' support"], answer: "Reduced commutes" },
+                        { id: "r3_nh_int", type: "mcq", text: "Read: 'Organic farming is a method that avoids synthetic fertilizers and pesticides. It relies on crop rotation and green manure.' What does organic farming avoid?", options: ["Water", "Crop rotation", "Synthetic fertilizers and pesticides", "Soil usage"], answer: "Synthetic fertilizers and pesticides" },
+                        { id: "r4_nh_int", type: "mcq", text: "Read: 'Organic farming is a method that avoids synthetic fertilizers and pesticides. It relies on crop rotation and green manure.' What does organic farming rely on?", options: ["Pesticides", "Crop rotation and green manure", "Chemicals", "Modern tractors"], answer: "Crop rotation and green manure" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write an opinion paragraph.", points: 25,
+                    questions: [
+                        { id: "w1_nh_int", type: "essay", text: "Write an opinion paragraph (80-100 words) discussing whether technology has made our lives easier or more complicated." },
+                        { id: "w2_nh_int", type: "essay", text: "Write a short composition discussing the advantages and disadvantages of studying online compared to studying in physical classrooms." }
+                    ]
+                }
+            ],
+            "nhw_Upper-Intermediate": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose phrasal verbs, idioms, and synonyms.", points: 20,
+                    questions: [
+                        { id: "v1_nh_upp", type: "mcq", text: "He decided to ________ smoking for his health.", options: ["give up", "give in", "take up", "put off"], answer: "give up" },
+                        { id: "v2_nh_upp", type: "mcq", text: "The project was cancelled because we ________ of funds.", options: ["ran out", "ran down", "kept up", "cut off"], answer: "ran out" },
+                        { id: "v3_nh_upp", type: "mcq", text: "I can't put ________ with his constant complaints anymore.", options: ["up", "off", "on", "down"], answer: "up" },
+                        { id: "v4_nh_upp", type: "mcq", text: "The meeting has been postponed ________ next Monday.", options: ["until", "to", "for", "by"], answer: "until" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose advanced modal and conditional structures.", points: 30,
+                    questions: [
+                        { id: "g1_nh_upp", type: "mcq", text: "You ________ have told me about the meeting; I missed it completely.", options: ["should", "could", "must", "should have"], answer: "should have" },
+                        { id: "g2_nh_upp", type: "mcq", text: "Had I known about the heavy traffic, I ________ a different route.", options: ["took", "would take", "would have taken", "had taken"], answer: "would have taken" },
+                        { id: "g3_nh_upp", type: "mcq", text: "She behaves as if she ________ the boss, but she's just a junior manager.", options: ["is", "was", "were", "be"], answer: "were" },
+                        { id: "g4_nh_upp", type: "mcq", text: "By next month, I ________ here for exactly two years.", options: ["will live", "will have lived", "am living", "have lived"], answer: "will have lived" },
+                        { id: "g5_nh_upp", type: "mcq", text: "Hardly ________ started the presentation when the power went out.", options: ["she had", "had she", "did she", "she did"], answer: "had she" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read advanced passages and answer.", points: 25,
+                    questions: [
+                        { id: "r1_nh_upp", type: "mcq", text: "Read: 'AI is revolutionizing healthcare by enabling faster diagnosis. However, concerns persist regarding data privacy and lack of empathy.' What is one major benefit of AI in healthcare?", options: ["Cheaper bills", "Faster diagnosis", "Better food", "Less training"], answer: "Faster diagnosis" },
+                        { id: "r2_nh_upp", type: "mcq", text: "Read: 'AI is revolutionizing healthcare by enabling faster diagnosis. However, concerns persist regarding data privacy and lack of empathy.' What concern is mentioned?", options: ["Lack of supplies", "Lack of human empathy", "High costs", "Complexity of machines"], answer: "Lack of human empathy" },
+                        { id: "r3_nh_upp", type: "mcq", text: "Read: 'Sustainable energy resources like solar and wind are expanding rapidly. However, storage issues remain a bottleneck.' What are solar and wind energy examples of?", options: ["Fossil fuels", "Sustainable energy resources", "Non-renewable energy", "Geothermal energy"], answer: "Sustainable energy resources" },
+                        { id: "r4_nh_upp", type: "mcq", text: "Read: 'Sustainable energy resources like solar and wind are expanding rapidly. However, storage issues remain a bottleneck.' What is mentioned as a bottleneck?", options: ["High costs", "Lack of interest", "Storage issues", "Turbine efficiency"], answer: "Storage issues" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write argumentative essays.", points: 25,
+                    questions: [
+                        { id: "w1_nh_upp", type: "essay", text: "Write an essay (100-120 words) on how plastic pollution can be reduced globally. Suggest practical solutions." },
+                        { id: "w2_nh_upp", type: "essay", text: "Write an essay discussing whether homework should be banned in high schools. Give reasons and examples." }
+                    ]
+                }
+            ],
+            "nhw_Advanced": [
+                {
+                    id: "vocab", title: "វាក្យសព្ទ (Vocabulary)", description: "Choose formal, academic, and literary vocabulary.", points: 20,
+                    questions: [
+                        { id: "v1_nh_adv", type: "mcq", text: "The effects of climate change are becoming increasingly ________.", options: ["tangible", "imperceptible", "transient", "capricious"], answer: "tangible" },
+                        { id: "v2_nh_adv", type: "mcq", text: "Her argument was so ________ that everyone agreed immediately.", options: ["cogent", "redundant", "equivocal", "vague"], answer: "cogent" },
+                        { id: "v3_nh_adv", type: "mcq", text: "He was known for his ________ decisions, which surprised everyone.", options: ["arbitrary", "logical", "deliberate", "calculated"], answer: "arbitrary" },
+                        { id: "v4_nh_adv", type: "mcq", text: "The diplomat handled the delicate situation with great ________.", options: ["tact", "naivety", "apathy", "audacity"], answer: "tact" }
+                    ]
+                },
+                {
+                    id: "grammar", title: "វេយ្យាករណ៍ (Grammar)", description: "Choose inverted and complex grammatical structures.", points: 30,
+                    questions: [
+                        { id: "g1_nh_adv", type: "mcq", text: "No sooner ________ finished speaking than the audience erupted in applause.", options: ["he had", "had he", "did he", "he did"], answer: "had he" },
+                        { id: "g2_nh_adv", type: "mcq", text: "Under no circumstances ________ you leave the test environment.", options: ["should", "must", "are you to", "you should"], answer: "are you to" },
+                        { id: "g3_nh_adv", type: "mcq", text: "It is essential that she ________ present at the board meeting.", options: ["is", "be", "was", "will be"], answer: "be" },
+                        { id: "g4_nh_adv", type: "mcq", text: "Were it ________ for your timely assistance, we would have failed.", options: ["not", "had not", "no", "without"], answer: "not" },
+                        { id: "g5_nh_adv", type: "mcq", text: "Not only ________ the prize, but she also set a new world record.", options: ["she won", "did she win", "won she", "she did win"], answer: "did she win" }
+                    ]
+                },
+                {
+                    id: "reading", title: "ការអាន (Reading)", description: "Read literary or scientific passages.", points: 25,
+                    questions: [
+                        { id: "r1_nh_adv", type: "mcq", text: "Read: 'Epigenetics has profoundly challenged traditional genetic determinism by showing that environmental influences—such as diet and stress—can alter gene expression without changing the DNA sequence itself.' What does epigenetics challenge?", options: ["Evolutionary theory", "Traditional genetic determinism", "DNA sequencing technology", "Nutrition guidelines"], answer: "Traditional genetic determinism" },
+                        { id: "r2_nh_adv", type: "mcq", text: "Read: 'Epigenetics has profoundly challenged traditional genetic determinism by showing that environmental influences—such as diet and stress—can alter gene expression without changing the DNA sequence itself.' What environmental influences are mentioned?", options: ["Pollution and noise", "Diet and stress", "Climate and altitude", "Exercise and sleep"], answer: "Diet and stress" },
+                        { id: "r3_nh_adv", type: "mcq", text: "Read: 'Cognitive dissonance describes the mental discomfort that results from holding two conflicting beliefs. It typically leads to self-justification.' What does cognitive dissonance describe?", options: ["Brain damage", "Mental discomfort from conflicting beliefs", "A state of deep sleep", "A logic error in machines"], answer: "Mental discomfort from conflicting beliefs" },
+                        { id: "r4_nh_adv", type: "mcq", text: "Read: 'Cognitive dissonance describes the mental discomfort that results from holding two conflicting beliefs. It typically leads to self-justification.' What does cognitive dissonance typically lead to?", options: ["Deep sadness", "Aggressive behavior", "Self-justification", "Memory loss"], answer: "Self-justification" }
+                    ]
+                },
+                {
+                    id: "writing", title: "ការសរសេរ (Writing)", description: "Write an academic discourse.", points: 25,
+                    questions: [
+                        { id: "w1_nh_adv", type: "essay", text: "Write an academic discourse (120-150 words) evaluating the impact of globalization on local cultural identities." },
+                        { id: "w2_nh_adv", type: "essay", text: "Evaluate the consequences of artificial intelligence on employment patterns over the coming decades in a structured discourse." }
+                    ]
+                }
+            ]
+        };
+
+        // មុខងារចម្រាញ់ចៃដន្យយកសំណួរចេញពី Pool (Helper function to shuffle and select questions)
+        function selectRandomQuestions(pool, count) {
+            const shuffled = [...pool].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        // អថេរសម្រាប់គ្រប់គ្រងដំណើរការ (State variables)
+        let testData = []; 
+        let currentSectionIndex = 0;
+        let timeRemaining = 3600; 
+        let timerInterval;
+        let userAnswers = {}; 
+        let selectedCourseDisplay = "";
+        let selectedLevelDisplay = "";
+
+        // ចាប់ផ្តើមការប្រឡង
+        function startTest() {
+            const courseSelect = document.getElementById('course-select');
+            const levelSelect = document.getElementById('level-select');
+            
+            const courseKey = courseSelect.value;
+            const levelKey = levelSelect.value;
+            selectedCourseDisplay = courseHierarchy[courseKey].name;
+            selectedLevelDisplay = levelKey;
+            
+            // កំណត់ទិន្នន័យប្រឡងទៅតាមកម្រិតដែលបានរើស
+            let dbKey = "default";
+            if (courseKey === "efc") {
+                if (levelKey === "អាយុ ៣ ឆ្នាំ" || levelKey === "អាយុ ៤ ឆ្នាំ" || levelKey === "អាយុ ៥ ឆ្នាំ") {
+                    dbKey = "efc_tier1";
+                } else if (levelKey === "អាយុ ៦ ឆ្នាំ" || levelKey === "អាយុ ៧ ឆ្នាំ" || levelKey === "អាយុ ៨ ឆ្នាំ") {
+                    dbKey = "efc_tier2";
+                } else if (levelKey === "អាយុ ៩ ឆ្នាំ" || levelKey === "អាយុ ១០ ឆ្នាំ") {
+                    dbKey = "efc_tier3";
+                }
+            } else if (courseKey === "uaa") {
+                dbKey = `uaa_${levelKey}`;
+            } else if (courseKey === "nhw") {
+                dbKey = `nhw_${levelKey}`;
+            } else {
+                dbKey = `${courseKey}_${levelKey}`;
+            }
+            
+            // ទាញយក Database ដើម
+            const rawDatabase = testDatabases[dbKey] || testDatabases["default"];
+
+            // ដំណើរការចម្រាញ់សំណួរចៃដន្យ (DYNAMICAL RANDOMIZATION FOR EACH STUDENT)
+            testData = rawDatabase.map(section => {
+                let selectedQuestions = [];
+                if (section.id === 'vocab') {
+                    // ជ្រើសរើសចៃដន្យ ២ សំណួរចេញពី Pool
+                    selectedQuestions = selectRandomQuestions(section.questions, 2);
+                    selectedQuestions.forEach(q => q.points = 10); // ១០ ពិន្ទុក្នុងមួយសំណួរ (សរុប ២០)
+                } else if (section.id === 'grammar') {
+                    // ជ្រើសរើសចៃដន្យ ៣ សំណួរចេញពី Pool
+                    selectedQuestions = selectRandomQuestions(section.questions, 3);
+                    selectedQuestions.forEach(q => q.points = 10); // ១០ ពិន្ទុក្នុងមួយសំណួរ (សរុប ៣០)
+                } else if (section.id === 'reading') {
+                    // ជ្រើសរើសចៃដន្យ ២ សំណួរចេញពី Pool
+                    selectedQuestions = selectRandomQuestions(section.questions, 2);
+                    selectedQuestions[0].points = 10;
+                    selectedQuestions[1].points = 15; // សរុប ២៥ ពិន្ទុ
+                } else if (section.id === 'writing') {
+                    // ជ្រើសរើសចៃដន្យ ១ ប្រធានបទចេញពី Pool
+                    selectedQuestions = selectRandomQuestions(section.questions, 1);
+                    selectedQuestions[0].points = 25; // សរុប ២៥ ពិន្ទុ
+                }
+                
+                return {
+                    id: section.id,
+                    title: section.title,
+                    description: section.description,
+                    points: section.points,
+                    questions: selectedQuestions
+                };
+            });
+
+            document.querySelector('header h1').innerText = `${selectedCourseDisplay}: ${selectedLevelDisplay} Test`;
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('test-screen').classList.remove('hidden');
+            
+            buildNavigation();
+            renderSection(currentSectionIndex);
+            
+            // ចាប់ផ្តើមរាប់ម៉ោង
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                } else if (timeRemaining === 300) { 
+                    let tc = document.getElementById('timer-container');
+                    tc.classList.remove('bg-blue-100', 'text-blue-800');
+                    tc.classList.add('bg-red-100', 'text-red-600', 'animate-pulse');
+                }
+            }, 1000);
+        }
+
+        // បង្ហាញម៉ោង
+        function updateTimerDisplay() {
+            let minutes = Math.floor(timeRemaining / 60);
+            let seconds = timeRemaining % 60;
+            document.getElementById('timer').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // បង្កើតរបារបញ្ជាផ្នែកខាងឆ្វេង
+        function buildNavigation() {
+            const nav = document.getElementById('section-nav');
+            nav.innerHTML = '';
+            testData.forEach((section, index) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-4 py-3 rounded-lg font-medium transition ${index === currentSectionIndex ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'text-gray-600 hover:bg-gray-50'}`;
+                btn.innerText = section.title;
+                btn.onclick = () => {
+                    currentSectionIndex = index;
+                    renderSection(index);
+                };
+                btn.id = `nav-btn-${index}`;
+                nav.appendChild(btn);
+            });
+        }
+
+        // ធ្វើបច្ចុប្បន្នភាពរចនាប័ទ្មរបារបញ្ជា
+        function updateNavStyles() {
+            testData.forEach((_, index) => {
+                const btn = document.getElementById(`nav-btn-${index}`);
+                if (index === currentSectionIndex) {
+                    btn.className = 'w-full text-left px-4 py-3 rounded-lg font-medium transition bg-blue-50 text-blue-700 border border-blue-200';
+                } else {
+                    btn.className = 'w-full text-left px-4 py-3 rounded-lg font-medium transition text-gray-600 hover:bg-gray-50 border border-transparent';
+                }
+            });
+        }
+
+        // បង្ហាញសំណួរក្នុងផ្នែកនីមួយៗ
+        function renderSection(index) {
+            updateNavStyles();
+            const section = testData[index];
+            document.getElementById('section-title').innerText = section.title;
+            document.getElementById('section-info').innerText = `${section.points} ពិន្ទុ`;
+            
+            const container = document.getElementById('question-container');
+            container.innerHTML = `<p class="text-sm text-gray-500 mb-6 pb-4 border-b">${section.description}</p>`;
+
+            section.questions.forEach((q, qIndex) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'bg-white';
+                
+                let html = `<div class="font-medium text-gray-800 mb-3"><span class="text-blue-600 font-bold mr-2">${qIndex + 1}.</span>${q.text} <span class="text-xs text-gray-400 ml-2">(${q.points} pts)</span></div>`;
+                
+                if (q.type === 'mcq') {
+                    html += `<div class="space-y-2 ml-6">`;
+                    q.options.forEach((opt, oIndex) => {
+                        const isChecked = userAnswers[q.id] === opt ? 'checked' : '';
+                        html += `
+                            <div class="relative flex items-center">
+                                <input type="radio" id="${q.id}_${oIndex}" name="${q.id}" value="${opt}" ${isChecked} onchange="saveAnswer('${q.id}', this.value)" class="peer sr-only">
+                                <label for="${q.id}_${oIndex}" class="cursor-pointer flex items-center p-3 border border-gray-200 rounded-lg w-full hover:bg-gray-50 transition-colors peer-checked:border-blue-500 peer-checked:bg-blue-50">
+                                    <div class="w-4 h-4 border border-gray-300 rounded-full mr-3 flex-shrink-0 peer-checked:border-blue-500 peer-checked:bg-blue-500">
+                                        <div class="w-2 h-2 bg-blue-500 rounded-full m-auto scale-0 transition-transform ${isChecked ? 'scale-100' : ''}"></div>
+                                    </div>
+                                    <span class="text-gray-700">${opt}</span>
+                                </label>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                } else if (q.type === 'essay') {
+                    const savedText = userAnswers[q.id] || '';
+                    html += `<textarea rows="6" oninput="saveAnswer('${q.id}', this.value)" placeholder="សរសេរចម្លើយរបស់អ្នកនៅទីនេះ..." class="w-full mt-2 p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none">${savedText}</textarea>`;
+                }
+                
+                qDiv.innerHTML = html;
+                container.appendChild(qDiv);
+            });
+
+            // គ្រប់គ្រងប៊ូតុង Next / Prev
+            document.getElementById('prev-btn').disabled = index === 0;
+            const nextBtn = document.getElementById('next-btn');
+            if (index === testData.length - 1) {
+                nextBtn.innerText = "បញ្ជូនចម្លើយ";
+                nextBtn.onclick = () => confirmSubmit();
+            } else {
+                nextBtn.innerText = "បន្ទាប់";
+                nextBtn.onclick = () => changeSection(1);
+            }
+            
+            container.scrollTop = 0;
+        }
+
+        // រក្សាទុកចម្លើយទៅក្នុង Object
+        function saveAnswer(questionId, value) {
+            userAnswers[questionId] = value;
+            if(window.event && window.event.target && window.event.target.type === 'radio'){
+               const labels = document.querySelectorAll(`input[name="${questionId}"] + label > div > div`);
+               labels.forEach(l => l.classList.remove('scale-100'));
+               window.event.target.nextElementSibling.querySelector('div > div').classList.add('scale-100');
+            }
+        }
+
+        // ផ្លាស់ប្តូរផ្នែកនៃការប្រឡង
+        function changeSection(direction) {
+            currentSectionIndex += direction;
+            renderSection(currentSectionIndex);
+        }
+
+        // បង្ហាញប្រអប់សារបញ្ជាក់មុនបញ្ជូនចម្លើយ
+        function confirmSubmit() {
+            document.getElementById('modal-title').innerText = "បញ្ជូនការប្រឡង?";
+            document.getElementById('modal-desc').innerText = "តើអ្នកពិតជាចង់បញ្ចប់ និងបញ្ជូនការប្រឡងនេះមែនទេ? អ្នកមិនអាចកែប្រែចម្លើយបានទៀតឡើយ។";
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                closeModal();
+                submitTest(true);
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        // បិទប្រអប់សារ Modal
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // ការបញ្ជូនចម្លើយដោយស្វ័យប្រវត្តិពេលអស់ម៉ោង
+        function autoSubmit() {
+            document.getElementById('modal-title').innerText = "អស់ម៉ោងប្រឡង!";
+            document.getElementById('modal-desc').innerText = "រយៈពេល ៦០ នាទីត្រូវបានបញ្ចប់។ ប្រព័ន្ធនឹងរក្សាទុក និងបញ្ជូនចម្លើយរបស់អ្នកដោយស្វ័យប្រវត្តិ។";
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.onclick = () => {
+                closeModal();
+                submitTest(true);
+            };
+            document.querySelector('#custom-modal button[onclick="closeModal()"]').classList.add('hidden');
+            document.getElementById('custom-modal').classList.remove('hidden');
+            
+            setTimeout(() => {
+                closeModal();
+                submitTest(true);
+            }, 3000);
+        }
+
+        // មុខងារហៅ API របស់ Gemini ជាមួយលក្ខខណ្ឌ Exponential Backoff
+        async function evaluateWritingWithGemini(promptText, studentText, courseInfo, levelInfo) {
+            const systemPrompt = `You are an expert Cambridge English ESL examiner evaluating writing tasks for young learners and adults in Cambodia.
+Analyze the student's submission meticulously based on their English course level: "${courseInfo}" and specific level/age: "${levelInfo}".
+Provide grading out of 25 points according to ESL criteria appropriate for this specific level.
+Return your grading and constructive feedback strictly in Khmer language.`;
+
+            const queryPrompt = `
+Course context: ${courseInfo} (${levelInfo})
+Essay prompt given to student: "${promptText}"
+Student submission: "${studentText}"
+
+Evaluate the student submission and output a structured JSON response matching the required schema. Ensure feedback fields are clearly explained in Khmer.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: queryPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            score: { type: "INTEGER", description: "Score awarded out of 25 points based on alignment with level expectations" },
+                            grammarFeedback: { type: "STRING", description: "Detailed, constructive feedback about grammar performance in Khmer language" },
+                            vocabularyFeedback: { type: "STRING", description: "Detailed, constructive feedback about vocabulary usage and spelling in Khmer language" },
+                            generalFeedback: { type: "STRING", description: "Overall positive, motivating and instructional feedback in Khmer language" }
+                        },
+                        required: ["score", "grammarFeedback", "vocabularyFeedback", "generalFeedback"]
+                    }
+                }
+            };
+
+            const url = `https://genergenerativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (rawText) {
+                            return JSON.parse(rawText);
+                        }
+                    }
+                } catch (e) {
+                    // Do not log retry errors to console
+                }
+                if (i < 4) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Exponential backoff
+                }
+            }
+            throw new Error("Could not evaluate writing after 5 retries.");
+        }
+
+        // បញ្ជូនចម្លើយ និងបង្ហាញលទ្ធផលប្រឡងលម្អិត
+        async function submitTest(force = false) {
+            if (!force) return;
+
+            clearInterval(timerInterval);
+            
+            let autoScore = 0;
+            let maxAutoScore = 0;
+            const sectionScores = {};
+
+            // ទាញយកពិន្ទុតាមផ្នែក
+            testData.forEach(section => {
+                let sectionObtained = 0;
+                let sectionMax = 0;
+                
+                section.questions.forEach(q => {
+                    if (q.type === 'mcq') {
+                        sectionMax += q.points;
+                        const isCorrect = userAnswers[q.id] === q.answer;
+                        if (isCorrect) {
+                            sectionObtained += q.points;
+                            autoScore += q.points;
+                        }
+                    } else if (q.type === 'essay') {
+                        sectionMax += q.points;
+                    }
+                });
+                
+                sectionScores[section.id] = {
+                    title: section.title,
+                    obtained: sectionObtained,
+                    max: sectionMax,
+                    isWriting: section.id === 'writing'
+                };
+                maxAutoScore += (section.id !== 'writing' ? sectionMax : 0);
+            });
+
+            // ១. បង្ហាញព័ត៌មានកម្រិត និងពិន្ទុ MCQ ជាបណ្ដោះអាសន្ន
+            document.getElementById('result-level-badge').innerText = `${selectedCourseDisplay} - ${selectedLevelDisplay}`;
+            document.getElementById('result-auto-score').innerText = autoScore;
+            document.getElementById('result-max-auto').innerText = `នៃពិន្ទុ MCQ ${maxAutoScore}`;
+
+            const scorePercentage = (autoScore / maxAutoScore) * 100;
+            let feedbackText = "កំពុងវាយតម្លៃសំណេររបស់អ្នក...";
+            document.getElementById('performance-feedback').innerText = feedbackText;
+
+            // ២. បង្កើត UI របាយការណ៍ពិន្ទុតាមផ្នែក (Section Breakdown)
+            const breakdownContainer = document.getElementById('section-breakdown-container');
+            breakdownContainer.innerHTML = '';
+            
+            testData.forEach(section => {
+                const bData = sectionScores[section.id];
+                const card = document.createElement('div');
+                card.id = `breakdown-card-${section.id}`;
+                card.className = "bg-white p-4 rounded-xl border border-gray-200 shadow-sm text-center";
+                
+                let scoreDisplay = "";
+                let subtext = "";
+                
+                if (bData.isWriting) {
+                    scoreDisplay = `
+                        <div class="flex items-center justify-center gap-1 text-orange-500 font-bold text-lg animate-pulse-custom">
+                            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18"></path></svg>
+                            <span>AI កំពុងកែ...</span>
+                        </div>`;
+                    subtext = `ពិន្ទុពេញ ${bData.max}`;
+                } else {
+                    scoreDisplay = `<span class="text-blue-600 font-bold text-2xl">${bData.obtained}</span> <span class="text-gray-400">/ ${bData.max}</span>`;
+                    subtext = "កែដោយស្វ័យប្រវត្តិ";
+                }
+
+                card.innerHTML = `
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">${bData.title.split(' ')[0]}</p>
+                    <div class="my-2" id="breakdown-score-${section.id}">${scoreDisplay}</div>
+                    <p class="text-xs text-gray-500">${subtext}</p>
+                `;
+                breakdownContainer.appendChild(card);
+            });
+
+            // ៣. បង្កើតបញ្ជីពិនិត្យចម្លើយឡើងវិញលម្អិត (Answers Review List)
+            const reviewList = document.getElementById('answers-review-list');
+            reviewList.innerHTML = '';
+
+            testData.forEach((section, sIdx) => {
+                const secDiv = document.createElement('div');
+                secDiv.className = "space-y-4";
+                secDiv.innerHTML = `<h4 class="text-lg font-bold text-blue-800 border-l-4 border-blue-600 pl-3">${section.title}</h4>`;
+                
+                const qListContainer = document.createElement('div');
+                qListContainer.className = "space-y-4 pl-4";
+
+                section.questions.forEach((q, qIdx) => {
+                    const qItem = document.createElement('div');
+                    qItem.id = `review-item-${q.id}`;
+                    qItem.className = "p-4 rounded-xl border transition-all";
+                    
+                    const studentAns = userAnswers[q.id] || "<i>មិនបានឆ្លើយ</i>";
+                    
+                    if (q.type === 'mcq') {
+                        const isCorrect = userAnswers[q.id] === q.answer;
+                        if (isCorrect) {
+                            qItem.className += " border-green-200 bg-green-50/50";
+                            qItem.innerHTML = `
+                                <div class="flex items-start gap-2">
+                                    <span class="text-green-600 font-bold">✓</span>
+                                    <div>
+                                        <p class="font-medium text-gray-800">${qIdx + 1}. ${q.text}</p>
+                                        <p class="text-sm mt-2 text-gray-600">ចម្លើយរបស់អ្នក៖ <span class="font-semibold text-green-700">${studentAns}</span> <span class="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full ml-2">ត្រឹមត្រូវ</span></p>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            qItem.className += " border-red-200 bg-red-50/50";
+                            qItem.innerHTML = `
+                                <div class="flex items-start gap-2">
+                                    <span class="text-red-600 font-bold">✗</span>
+                                    <div>
+                                        <p class="font-medium text-gray-800">${qIdx + 1}. ${q.text}</p>
+                                        <p class="text-sm mt-2 text-gray-600">ចម្លើយរបស់អ្នក៖ <span class="font-semibold text-red-600">${studentAns}</span></p>
+                                        <p class="text-sm text-gray-600 mt-1">ចម្លើយត្រឹមត្រូវ៖ <span class="font-semibold text-green-700">${q.answer}</span></p>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    } else if (q.type === 'essay') {
+                        qItem.className += " border-orange-200 bg-orange-50/30";
+                        qItem.innerHTML = `
+                            <div class="flex items-start gap-2">
+                                <span class="text-orange-500 font-bold">📝</span>
+                                <div class="w-full">
+                                    <p class="font-medium text-gray-800">${qIdx + 1}. ${q.text}</p>
+                                    <div class="mt-3 p-3 bg-white rounded-lg border border-orange-100 text-gray-700 text-sm whitespace-pre-wrap italic">${userAnswers[q.id] ? userAnswers[q.id] : "មិនមានអត្ថបទសរសេរទេ"}</div>
+                                    
+                                    <!-- កន្លែងបង្ហាញរបាយការណ៍កែរបស់ AI -->
+                                    <div id="ai-evaluation-box" class="mt-4 p-4 bg-orange-100/50 border border-orange-200 rounded-xl space-y-3">
+                                        <div class="flex items-center gap-2 text-orange-700 font-bold text-sm animate-pulse-custom" id="ai-loading-status">
+                                            <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18"></path></svg>
+                                            <span>ប្រព័ន្ធ AI កំពុងអាន និងវិភាគសំណេររបស់អ្នក...</span>
+                                        </div>
+                                        <div id="ai-evaluation-details" class="hidden space-y-3 text-sm">
+                                            <!-- មតិយោបល់របស់ AI នឹងបញ្ចូលនៅទីនេះ -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    qListContainer.appendChild(qItem);
+                });
+                
+                secDiv.appendChild(qListContainer);
+                reviewList.appendChild(secDiv);
+            });
+
+            // បង្ហាញអេក្រង់លទ្ធផល និងលាក់អេក្រង់ប្រឡង
+            document.getElementById('test-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // ស្វែងរកសំណួរ Essay ដើម្បីផ្ញើទៅ Gemini
+            let essayQuestion = null;
+            testData.forEach(section => {
+                const eq = section.questions.find(q => q.type === 'essay');
+                if (eq) {
+                    essayQuestion = eq;
+                }
+            });
+
+            // ប្រសិនបើមានចម្លើយ Essay នឹងដំណើរការហៅ AI ភ្លាមៗ
+            if (essayQuestion) {
+                const studentText = userAnswers[essayQuestion.id] || "";
+                if (studentText.trim().length === 0) {
+                    handleAIEvaluationFailure("សិស្សមិនបានឆ្លើយសំណួរនេះទេ ដូច្នេះទទួលបាន ០ ពិន្ទុ។", 0);
+                } else {
+                    try {
+                        const aiResult = await evaluateWritingWithGemini(
+                            essayQuestion.text,
+                            studentText,
+                            selectedCourseDisplay,
+                            selectedLevelDisplay
+                        );
+                        
+                        // បង្ហាញលទ្ធផលកែដោយជោគជ័យ
+                        handleAIEvaluationSuccess(aiResult, autoScore, maxAutoScore);
+                    } catch (error) {
+                        handleAIEvaluationFailure("មិនអាចទាក់ទងទៅប្រព័ន្ធ AI ដើម្បីកែបានទេនៅពេលនេះ។ សូមលោកគ្រូអ្នកគ្រូធ្វើការផ្ដល់ពិន្ទុដោយផ្ទាល់។", null);
+                    }
+                }
+            } else {
+                // ប្រសិនបើគ្មានផ្នែកសរសេរ
+                document.getElementById('ai-status-description').innerText = "ការប្រឡងត្រូវបានបញ្ចប់ដោយជោគជ័យ។";
+                updatePerformanceFeedback(scorePercentage);
+            }
+        }
+
+        // បង្ហាញលទ្ធផល AI ពេលជោគជ័យ
+        function handleAIEvaluationSuccess(aiResult, autoScore, maxAutoScore) {
+            const aiLoadingStatus = document.getElementById('ai-loading-status');
+            if (aiLoadingStatus) aiLoadingStatus.classList.add('hidden');
+
+            const evaluationDetails = document.getElementById('ai-evaluation-details');
+            if (evaluationDetails) {
+                evaluationDetails.classList.remove('hidden');
+                evaluationDetails.innerHTML = `
+                    <div class="border-b border-orange-200 pb-2 mb-2 flex justify-between items-center">
+                        <span class="font-bold text-orange-800">📊 របាយការណ៍វាយតម្លៃពី Gemini AI</span>
+                        <span class="bg-orange-200 text-orange-900 font-extrabold px-3 py-1 rounded-full text-sm">ពិន្ទុ៖ ${aiResult.score} / 25</span>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-gray-700"><strong>✍️ វេយ្យាករណ៍ (Grammar)៖</strong> ${aiResult.grammarFeedback}</p>
+                        <p class="text-gray-700"><strong>📚 វាក្យសព្ទ (Vocabulary)៖</strong> ${aiResult.vocabularyFeedback}</p>
+                        <div class="mt-2 bg-white/70 p-3 rounded-lg border border-orange-200/50">
+                            <p class="text-gray-800 italic"><strong>💡 មតិយោបល់រួម៖</strong> ${aiResult.generalFeedback}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ធ្វើបច្ចុប្បន្នភាពពិន្ទុនៅ Section Breakdown
+            const breakdownScoreBox = document.getElementById('breakdown-score-writing');
+            if (breakdownScoreBox) {
+                breakdownScoreBox.innerHTML = `<span class="text-orange-500 font-bold text-2xl">${aiResult.score}</span> <span class="text-gray-400">/ 25</span>`;
+            }
+
+            // គណនាពិន្ទុសរុបថ្មី (MCQ + AI score out of 100)
+            const finalCombinedScore = autoScore + aiResult.score;
+            document.getElementById('result-auto-score').innerText = finalCombinedScore;
+            document.getElementById('result-max-auto').innerText = "នៃពិន្ទុសរុប ១០០";
+
+            // ប្តូរសារស្ថានភាពខាងលើ
+            document.getElementById('ai-status-description').innerText = "ចម្លើយ និងសំណេររបស់អ្នកត្រូវបានវាយតម្លៃដោយជោគជ័យ និងទទួលបានលទ្ធផលជាស្ថាពរ។";
+            
+            const combinedPercentage = (finalCombinedScore / 100) * 100;
+            updatePerformanceFeedback(combinedPercentage);
+        }
+
+        // គ្រប់គ្រងការបរាជ័យក្នុងការវាយតម្លៃដោយ AI
+        function handleAIEvaluationFailure(errorMessage, fallbackScore) {
+            const aiLoadingStatus = document.getElementById('ai-loading-status');
+            if (aiLoadingStatus) aiLoadingStatus.classList.add('hidden');
+
+            const evaluationDetails = document.getElementById('ai-evaluation-details');
+            if (evaluationDetails) {
+                evaluationDetails.classList.remove('hidden');
+                evaluationDetails.innerHTML = `
+                    <div class="border-b border-red-200 pb-2 mb-2">
+                        <span class="font-bold text-red-800">⚠️ របាយការណ៍ប្រព័ន្ធ AI</span>
+                    </div>
+                    <p class="text-red-700">${errorMessage}</p>
+                `;
+            }
+
+            const breakdownScoreBox = document.getElementById('breakdown-score-writing');
+            if (breakdownScoreBox) {
+                if (fallbackScore !== null) {
+                    breakdownScoreBox.innerHTML = `<span class="text-red-500 font-bold text-2xl">${fallbackScore}</span> <span class="text-gray-400">/ 25</span>`;
+                } else {
+                    breakdownScoreBox.innerHTML = `<span class="text-red-500 font-bold text-lg">មិនទាន់បានកែ</span>`;
+                }
+            }
+
+            document.getElementById('ai-status-description').innerText = "ដំណើរការវាយតម្លៃអត្ថបទដោយ AI ជួបបញ្ហា។ អ្នកអាចពិនិត្យមើលពិន្ទុ MCQ របស់អ្នកជាមុនសិន។";
+        }
+
+        // ធ្វើបច្ចុប្បន្នភាពមតិរួមលើកទឹកចិត្ត
+        function updatePerformanceFeedback(percentage) {
+            let feedbackText = "លទ្ធផលរបស់អ្នកល្អណាស់!";
+            if (percentage >= 85) {
+                feedbackText = "អស្ចារ្យមែនទែន! សមត្ថភាពរបស់អ្នកល្អឥតខ្ចោះ។ 🌟";
+            } else if (percentage >= 65) {
+                feedbackText = "ល្អណាស់! អ្នកធ្វើបានល្អច្រើនហើយ។ 👍";
+            } else if (percentage >= 50) {
+                feedbackText = "មធ្យម! សាកល្បងរំលឹកមេរៀនបន្ថែមទៀត។ 📚";
+            } else {
+                feedbackText = "ព្យាយាមបន្ថែមទៀត! កុំបោះបង់ឱកាសរៀនសូត្រ។ 💪";
+            }
+            document.getElementById('performance-feedback').innerText = feedbackText;
+        }
+    </script>
+</body>
+</html>
